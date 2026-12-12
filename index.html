@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AureliaFX — Plataforma de Trading & Portfólio Forex</title>
+  <meta name="description" content="Sistema completo de corretora Forex com portfólio consolidado, histórico de saques e painel administrativo em tempo real." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2310b981'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='13' fill='%23052e16'>AFX</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Live Market Ticker -->
+  <div class="ticker-bar" aria-label="Cotações ao vivo">
+    <div class="ticker-track" id="market-ticker"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigation (Desktop) / Drawer (Mobile) -->
+    <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
+      <div class="sidebar-header">
+        <a href="#portfolio" class="brand" id="brand-logo">
+          <div class="brand-mark" aria-hidden="true">AFX</div>
+          <div class="brand-text">
+            <span class="brand-name">AureliaFX</span>
+            <span class="brand-sub">Institutional Desk</span>
+          </div>
+        </a>
+        <button class="icon-btn mobile-close-btn" id="close-sidebar-btn" aria-label="Fechar menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="portfolio" id="nav-portfolio">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Portfólio Consolidado</span>
+        </button>
+        <button class="nav-item" data-view="withdrawals" id="nav-withdrawals">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span>Histórico de Saques</span>
+          <span class="nav-badge" id="nav-rejected-count">0</span>
+        </button>
+        <button class="nav-item" data-view="markets" id="nav-markets">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>Mercado Forex</span>
+        </button>
+
+        <div class="nav-divider"></div>
+        <div class="nav-section-label">Administração</div>
+
+        <button class="nav-item nav-item-admin" data-view="admin" id="nav-admin">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>Painel Administrativo</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="account-pill">
+          <div class="account-avatar" id="sidebar-avatar">RM</div>
+          <div class="account-meta">
+            <div class="account-holder" id="sidebar-holder">Rafael Mendes</div>
+            <div class="account-id" id="sidebar-account-id">ECN • #884920-BR</div>
+          </div>
+          <span class="status-dot" title="Conta Ativa"></span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" id="open-sidebar-btn" aria-label="Abrir menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="page-title">Portfólio Consolidado</h1>
+            <p class="page-subtitle" id="page-subtitle">Visão geral de patrimônio, margem e posições abertas</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="currency-toggle" role="group" aria-label="Moeda de exibição">
+            <button class="currency-btn active" data-currency="USD" id="btn-curr-usd">USD</button>
+            <button class="currency-btn" data-currency="BRL" id="btn-curr-brl">BRL</button>
+          </div>
+          <button class="btn btn-primary" id="topbar-withdraw-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            <span>Solicitar Saque</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- VIEW 1: PORTFÓLIO CONSOLIDADO -->
+        <section class="view active" id="view-portfolio" aria-labelledby="page-title">
+          <!-- Hero Consolidated Balance Card + KPIs -->
+          <div class="portfolio-hero-grid">
+            <article class="card balance-hero-card">
+              <div class="card-header-row">
+                <div>
+                  <span class="eyebrow">Saldo Consolidado</span>
+                  <div class="hero-balance-row">
+                    <span class="hero-balance mono" id="pf-consolidated-balance">$ 0.00</span>
+                    <span class="delta-badge positive mono" id="pf-daily-pnl-pct">+0.00%</span>
+                  </div>
+                </div>
+                <div class="account-tier-tag" id="pf-account-type">Conta ECN Pro • 1:200</div>
+              </div>
+
+              <div class="hero-metrics-strip">
+                <div class="mini-metric">
+                  <span class="mini-label">Capital Depositado</span>
+                  <span class="mini-value mono" id="pf-equity-base">$ 0.00</span>
+                </div>
+                <div class="mini-metric">
+                  <span class="mini-label">Lucro / Prejuízo Aberto</span>
+                  <span class="mini-value mono" id="pf-floating-pnl">$ 0.00</span>
+                </div>
+                <div class="mini-metric">
+                  <span class="mini-label">Margem Disponível</span>
+                  <span class="mini-value mono" id="pf-free-margin">$ 0.00</span>
+                </div>
+                <div class="mini-metric">
+                  <span class="mini-label">Nível de Margem</span>
+                  <span class="mini-value mono" id="pf-margin-level">0%</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Equity Curve Chart Card -->
+            <article class="card chart-card">
+              <div class="card-header-row">
+                <div>
+                  <h2 class="card-title">Evolução do Patrimônio</h2>
+                  <p class="card-desc">Últimos 14 dias de operação</p>
+                </div>
+                <span class="mono chart-range-badge" id="chart-return-label">+12.4%</span>
+              </div>
+              <div class="chart-container" id="equity-chart-container">
+                <svg id="equity-chart" viewBox="0 0 520 170" preserveAspectRatio="none" role="img" aria-label="Gráfico de evolução do patrimônio"></svg>
+              </div>
+            </article>
+          </div>
+
+          <!-- Allocation & Account Info -->
+          <div class="portfolio-secondary-grid">
+            <article class="card">
+              <div class="card-header-row">
+                <div>
+                  <h2 class="card-title">Posições Abertas & Alocação</h2>
+                  <p class="card-desc">Exposição atual em pares Forex e commodities</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" id="goto-admin-positions">Editar no Admin</button>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table" id="positions-table">
+                  <thead>
+                    <tr>
+                      <th>Ativo / Par</th>
+                      <th>Tipo</th>
+                      <th>Lotes</th>
+                      <th>Preço Entrada</th>
+                      <th>Preço Atual</th>
+                      <th class="text-right">Resultado (P&L)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="positions-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header-row">
+                <div>
+                  <h2 class="card-title">Resumo da Conta</h2>
+                  <p class="card-desc">Limites operacionais e status KYC</p>
+                </div>
+              </div>
+              <dl class="summary-list" id="account-summary-list">
+                <div class="summary-row">
+                  <dt>Titular</dt>
+                  <dd id="sum-holder">—</dd>
+                </div>
+                <div class="summary-row">
+                  <dt>Conta</dt>
+                  <dd class="mono" id="sum-account-id">—</dd>
+                </div>
+                <div class="summary-row">
+                  <dt>Alavancagem</dt>
+                  <dd class="mono" id="sum-leverage">—</dd>
+                </div>
+                <div class="summary-row">
+                  <dt>Margem Utilizada</dt>
+                  <dd class="mono" id="sum-used-margin">—</dd>
+                </div>
+                <div class="summary-row">
+                  <dt>Status Verificação</dt>
+                  <dd><span class="badge badge-approved" id="sum-kyc-status">Verificado Nível 2</span></dd>
+                </div>
+                <div class="summary-row">
+                  <dt>Total Sacado (Aprovado)</dt>
+                  <dd class="mono" id="sum-total-withdrawn">$ 0.00</dd>
+                </div>
+              </dl>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 2: HISTÓRICO DE SAQUES -->
+        <section class="view" id="view-withdrawals" aria-label="Histórico de Saques">
+          <div class="kpi-row-3">
+            <article class="card kpi-small">
+              <span class="mini-label">Saques Aprovados</span>
+              <span class="kpi-num mono positive" id="wd-stat-approved">$ 0.00</span>
+              <span class="kpi-sub" id="wd-count-approved">0 solicitações</span>
+            </article>
+            <article class="card kpi-small">
+              <span class="mini-label">Em Análise / Pendentes</span>
+              <span class="kpi-num mono warning" id="wd-stat-pending">$ 0.00</span>
+              <span class="kpi-sub" id="wd-count-pending">0 solicitações</span>
+            </article>
+            <article class="card kpi-small">
+              <span class="mini-label">Saques Recusados</span>
+              <span class="kpi-num mono danger" id="wd-stat-rejected">$ 0.00</span>
+              <span class="kpi-sub" id="wd-count-rejected">0 solicitações</span>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-header-row wrap-gap">
+              <div>
+                <h2 class="card-title">Histórico de Solicitações de Saque</h2>
+                <p class="card-desc">Acompanhe aprovações, pendências e motivos de recusa</p>
+              </div>
+              <div class="filter-bar">
+                <div class="filter-pills" role="group" aria-label="Filtrar por status">
+                  <button class="filter-pill active" data-filter="all">Todos</button>
+                  <button class="filter-pill" data-filter="approved">Aprovados</button>
+                  <button class="filter-pill" data-filter="pending">Pendentes</button>
+                  <button class="filter-pill" data-filter="rejected">Recusados</button>
+                </div>
+                <button class="btn btn-ghost btn-sm" id="goto-admin-withdrawals">Gerenciar no Admin</button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table" id="withdrawals-table">
+                <thead>
+                  <tr>
+                    <th>ID / Data</th>
+                    <th>Método & Destino</th>
+                    <th>Valor</th>
+                    <th>Status</th>
+                    <th>Observação / Motivo da Recusa</th>
+                  </tr>
+                </thead>
+                <tbody id="withdrawals-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW 3: MERCADO FOREX -->
+        <section class="view" id="view-markets" aria-label="Mercado Forex">
+          <article class="card">
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title">Cotações em Tempo Real (Simulação ECN)</h2>
+                <p class="card-desc">Spreads institucionais atualizados automaticamente a cada 2,5 segundos</p>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table" id="markets-table">
+                <thead>
+                  <tr>
+                    <th>Par</th>
+                    <th>Descrição</th>
+                    <th>Bid (Venda)</th>
+                    <th>Ask (Compra)</th>
+                    <th>Spread</th>
+                    <th class="text-right">Var. 24h</th>
+                  </tr>
+                </thead>
+                <tbody id="markets-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW 4: PAINEL ADMINISTRATIVO -->
+        <section class="view" id="view-admin" aria-label="Painel Administrativo">
+          <div class="admin-banner">
+            <div>
+              <strong>Modo Administrador Ativo</strong> — Todas as alterações são salvas localmente e refletidas em tempo real no Portfólio e Histórico de Saques.
+            </div>
+            <button class="btn btn-danger-outline btn-sm" id="admin-reset-btn">Restaurar Dados Padrão</button>
+          </div>
+
+          <div class="admin-grid">
+            <!-- Form 1: Editar Portfólio & Saldo Consolidado -->
+            <article class="card">
+              <div class="card-header-row">
+                <div>
+                  <h2 class="card-title">Editar Portfólio & Saldo Consolidado</h2>
+                  <p class="card-desc">Ajuste os valores exibidos na área de portfólio</p>
+                </div>
+              </div>
+              <form id="admin-portfolio-form" class="admin-form">
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label for="adm-holder">Nome do Titular</label>
+                    <input type="text" id="adm-holder" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="adm-account-id">ID da Conta</label>
+                    <input type="text" id="adm-account-id" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="adm-balance">Saldo Consolidado (USD)</label>
+                    <input type="number" step="0.01" id="adm-balance" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="adm-equity-base">Capital Depositado (USD)</label>
+                    <input type="number" step="0.01" id="adm-equity-base" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="adm-floating-pnl">P&L Aberto (USD)</label>
+                    <input type="number" step="0.01" id="adm-floating-pnl" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="adm-used-margin">Margem Utilizada (USD)</label>
+                    <input type="number" step="0.01" min="0" id="adm-used-margin" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="adm-leverage">Alavancagem</label>
+                    <select id="adm-leverage">
+                      <option value="1:50">1:50</option>
+                      <option value="1:100">1:100</option>
+                      <option value="1:200">1:200</option>
+                      <option value="1:500">1:500</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label for="adm-kyc">Status KYC</label>
+                    <select id="adm-kyc">
+                      <option value="Verificado Nível 2">Verificado Nível 2</option>
+                      <option value="Verificado Nível 1">Verificado Nível 1</option>
+                      <option value="Pendência Documental">Pendência Documental</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">Salvar Portfólio</button>
+                </div>
+              </form>
+            </article>
+
+            <!-- Form 2: Adicionar / Editar Posição Aberta -->
+            <article class="card">
+              <div class="card-header-row">
+                <div>
+                  <h2 class="card-title">Gerenciar Posições do Portfólio</h2>
+                  <p class="card-desc">Adicione ou remova ativos da tabela de posições</p>
+                </div>
+              </div>
+              <form id="admin-position-form" class="admin-form">
+                <div class="form-grid-3">
+                  <div class="form-field">
+                    <label for="adm-pos-pair">Par / Ativo</label>
+                    <input type="text" id="adm-pos-pair" placeholder="EUR/USD" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="adm-pos-side">Operação</label>
+                    <select id="adm-pos-side">
+                      <option value="BUY">BUY (Compra)</option>
+                      <option value="SELL">SELL (Venda)</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label for="adm-pos-lots">Lotes</label>
+                    <input type="number" step="0.01" min="0.01" id="adm-pos-lots" value="1.00" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="adm-pos-entry">Entrada</label>
+                    <input type="number" step="0.0001" id="adm-pos-entry" value="1.0820" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="adm-pos-current">Atual</label>
+                    <input type="number" step="0.0001" id="adm-pos-current" value="1.0875" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="adm-pos-pnl">P&L (USD)</label>
+                    <input type="number" step="0.01" id="adm-pos-pnl" value="550.00" required />
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-secondary">Adicionar Posição</button>
+                </div>
+              </form>
+
+              <div class="admin-list" id="admin-positions-list"></div>
+            </article>
+          </div>
+
+          <!-- Gerenciar Histórico de Saques -->
+          <article class="card mt-20">
+            <div class="card-header-row wrap-gap">
+              <div>
+                <h2 class="card-title">Gerenciar Histórico de Saques</h2>
+                <p class="card-desc">Crie novos registros, altere status (Aprovado, Pendente, Recusado) e edite motivos de recusa</p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="admin-new-wd-btn">+ Novo Registro de Saque</button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table" id="admin-withdrawals-table">
+                <thead>
+                  <tr>
+                    <th>ID / Data</th>
+                    <th>Método / Destino</th>
+                    <th>Valor (USD)</th>
+                    <th>Status</th>
+                    <th>Motivo / Observação</th>
+                    <th class="text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-withdrawals-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal: Solicitar Saque (User) / Editar Saque (Admin) -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h3 id="modal-title">Solicitar Saque</h3>
+        <button class="icon-btn" id="modal-close-btn" aria-label="Fechar modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="modal-form" class="admin-form">
+        <input type="hidden" id="modal-mode" value="user-request" />
+        <input type="hidden" id="modal-wd-id" value="" />
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="m-amount">Valor (USD)</label>
+            <input type="number" step="0.01" min="10" id="m-amount" required />
+          </div>
+          <div class="form-field">
+            <label for="m-method">Método</label>
+            <select id="m-method">
+              <option value="PIX">PIX (Brasil)</option>
+              <option value="TED Bancária">TED Bancária</option>
+              <option value="USDT (TRC-20)">USDT (TRC-20)</option>
+              <option value="Wire Transfer (SWIFT)">Wire Transfer (SWIFT)</option>
+            </select>
+          </div>
+          <div class="form-field full-span">
+            <label for="m-destination">Chave / Conta de Destino</label>
+            <input type="text" id="m-destination" placeholder="Ex: CPF ***.482.910-** ou Carteira TRC20" required />
+          </div>
+          <div class="form-field" id="m-status-group">
+            <label for="m-status">Status</label>
+            <select id="m-status">
+              <option value="pending">Pendente</option>
+              <option value="approved">Aprovado</option>
+              <option value="rejected">Recusado</option>
+            </select>
+          </div>
+          <div class="form-field" id="m-date-group">
+            <label for="m-date">Data e Hora</label>
+            <input type="text" id="m-date" placeholder="12/12/2026 09:30" />
+          </div>
+          <div class="form-field full-span" id="m-reason-group">
+            <label for="m-reason">Observação / Motivo da Recusa</label>
+            <textarea id="m-reason" rows="2" placeholder="Descreva o motivo caso recusado ou observação..."></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="modal-cancel-btn">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="modal-submit-btn">Confirmar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
