@@ -647,13 +647,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Admin Portfolio Form
-  document.getElementById('admin-portfolio-form').addEventListener('submit', e => {
-    e.preventDefault();
+  // Admin Portfolio Form (auto-sync on input/change + explicit save button)
+  const syncPortfolioFromAdminForm = () => {
     state.portfolio = {
       ...state.portfolio,
-      holder: document.getElementById('adm-holder').value.trim(),
-      accountId: document.getElementById('adm-account-id').value.trim(),
+      holder: document.getElementById('adm-holder').value.trim() || state.portfolio.holder,
+      accountId: document.getElementById('adm-account-id').value.trim() || state.portfolio.accountId,
       consolidatedBalance: parseFloat(document.getElementById('adm-balance').value) || 0,
       equityBase: parseFloat(document.getElementById('adm-equity-base').value) || 0,
       floatingPnl: parseFloat(document.getElementById('adm-floating-pnl').value) || 0,
@@ -662,7 +661,16 @@ document.addEventListener('DOMContentLoaded', () => {
       kycStatus: document.getElementById('adm-kyc').value
     };
     saveState();
-    renderAll();
+    renderPortfolio();
+  };
+
+  const adminPortfolioForm = document.getElementById('admin-portfolio-form');
+  adminPortfolioForm.addEventListener('input', syncPortfolioFromAdminForm);
+  adminPortfolioForm.addEventListener('change', syncPortfolioFromAdminForm);
+  adminPortfolioForm.addEventListener('submit', e => {
+    e.preventDefault();
+    syncPortfolioFromAdminForm();
+    renderAdmin();
     showToast('Dados do portfólio atualizados!');
   });
 
