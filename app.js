@@ -700,6 +700,22 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast('Dados restaurados para o padrão inicial.', 'success');
   });
 
+  // Mobile keyboard helper: keep focused field visible above virtual keyboard
+  const scrollFocusedIntoView = () => {
+    const el = document.activeElement;
+    if (!el || !['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)) return;
+    if (window.innerWidth <= 900) {
+      setTimeout(() => {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 280);
+    }
+  };
+
+  document.addEventListener('focusin', scrollFocusedIntoView);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', scrollFocusedIntoView);
+  }
+
   renderAll();
   renderMarkets();
   setInterval(tickMarkets, 2500);

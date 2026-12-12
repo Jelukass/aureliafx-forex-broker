@@ -1026,11 +1026,17 @@ html, body {
 }
 
 @media (max-width: 900px) {
+  .ticker-bar,
+  .topbar {
+    position: static;
+  }
+
   .sidebar {
     position: fixed;
-    top: var(--ticker-height);
+    top: 0;
     left: 0;
     bottom: 0;
+    height: 100dvh;
     transform: translateX(-100%);
   }
 
@@ -1041,7 +1047,7 @@ html, body {
   .sidebar-backdrop.open {
     display: block;
     position: fixed;
-    inset: var(--ticker-height) 0 0 0;
+    inset: 0;
     background: rgba(0, 0, 0, 0.55);
     z-index: 45;
   }
@@ -1056,7 +1062,26 @@ html, body {
   }
 
   .content-area {
-    padding: 16px 16px 40px;
+    padding: 16px 16px 140px;
+  }
+
+  .form-field input,
+  .form-field select,
+  .form-field textarea {
+    font-size: 16px;
+    padding: 10px 12px;
+    scroll-margin-top: 24px;
+    scroll-margin-bottom: 240px;
+  }
+
+  .modal-backdrop {
+    align-items: start;
+    padding: 16px;
+    overflow-y: auto;
+  }
+
+  .modal {
+    margin-bottom: 220px;
   }
 }
 
